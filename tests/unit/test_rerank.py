@@ -66,3 +66,10 @@ def test_only_the_top_candidates_are_reranked(noc: Classification) -> None:
 
 def test_respects_k(noc: Classification) -> None:
     assert len(reranker(noc, []).search("anything", 2)) == 2
+
+
+def test_skips_the_model_when_there_are_no_candidates(noc: Classification) -> None:
+    model = ScriptedModel([])
+    model.seen = ["not called"]
+    assert Reranker(FixedRetriever([]), noc, model).explain("!!", 5) == []
+    assert model.seen == ["not called"]

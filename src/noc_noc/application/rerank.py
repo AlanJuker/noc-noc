@@ -44,6 +44,8 @@ class Reranker:
 
     def explain(self, query: str, k: int) -> list[Match]:
         codes = self._base.search(query, max(k, self._depth))
+        if not codes:
+            return []  # nothing to rank: don't pay for a model call
         head, tail = codes[: self._depth], codes[self._depth :]
         candidates = [o for c in head if (o := self._classification.get(c))]
         by_code = {o.code: o for o in candidates}
