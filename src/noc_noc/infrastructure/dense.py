@@ -81,6 +81,8 @@ class DenseRetriever:
         self._vectors = embedder.passages([text for group in texts for text in group])
 
     def search(self, query: str, k: int) -> list[str]:
+        if not any(ch.isalpha() for ch in query):  # nearest neighbours of nothing aren't matches
+            return []
         similarity = self._vectors @ self._embedder.query(query)
         best_per_group = np.maximum.reduceat(similarity, self._starts)
         return [self._codes[i] for i in np.argsort(-best_per_group, kind="stable")[:k]]

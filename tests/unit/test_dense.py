@@ -26,6 +26,11 @@ def test_passages_score_a_group_by_its_best_passage(noc: Classification) -> None
     assert retriever.search("software architect", 1) == ["21231"]
 
 
+@pytest.mark.parametrize("query", ["", "  ", "!!", "2026"])
+def test_a_query_without_letters_matches_nothing(noc: Classification, query: str) -> None:
+    assert DenseRetriever(noc, WordHashEmbedder()).search(query, 3) == []
+
+
 def test_returns_every_group_ranked_up_to_k(noc: Classification) -> None:
     ranking = DenseRetriever(noc, WordHashEmbedder()).search("software", 5)
     assert sorted(ranking) == ["21231", "21232", "65201"]
