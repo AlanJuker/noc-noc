@@ -41,7 +41,7 @@ Reproduce with `uv run noc-noc eval`.
 | TF-IDF, word 1–2-grams | 65.6% | 88.3% | 0.753 | 37% |
 | Embeddings, one vector per unit group | 56.1% | 81.2% | 0.671 | 34% |
 | Embeddings, one vector per title and duty | 68.9% | 93.5% | 0.795 | 38% |
-| **Hybrid: TF-IDF + per-passage embeddings (RRF)** | **72.2%** | **93.6%** | **0.816** | 41% |
+| **Hybrid: TF-IDF + per-passage embeddings (RRF)** | **72.3%** | **93.6%** | **0.816** | 41% |
 
 Embeddings are `BAAI/bge-small-en-v1.5` through fastembed (ONNX, CPU). Embedding a unit group's whole text
 once is *worse* than TF-IDF: the model truncates long texts, and one vector blurs 50 job titles together.
@@ -49,6 +49,24 @@ Embedding each title and duty separately and scoring a unit group by its best pa
 neighbour over the indexed titles, and beats TF-IDF. Fusing both rankings with reciprocal rank fusion
 (k = 60) is best. As accuracy rises, a larger share of the remaining errors are pairs Statistics Canada
 itself lists as easy to confuse.
+
+### Typos
+
+Word TF-IDF finds nothing for a misspelled word, so on "devloper" the hybrid was the embedding ranking alone.
+Character 3–5-grams (`char_wb`) still overlap. Eight one-word typos (devloper, barrista, electrican, acountant,
+receptionst, plumer, pharmasist, carpentr), counted by whether the correct spelling's code comes back:
+
+| Lexical side of the hybrid | Official top-1 | Job Bank top-1 | Typos in first place | Typos in top 5 |
+|---|---|---|---|---|
+| Word TF-IDF (before) | 72.2% | 59.1% | 1 / 8 | 5 / 8 |
+| Character TF-IDF instead | 68.2% | 58.0% | 5 / 8 | 5 / 8 |
+| Word + character, all three fused | 71.6% | 58.1% | 5 / 8 | 5 / 8 |
+| **Word, character only when no word matches** | **72.3%** | **59.3%** | **5 / 8** | **5 / 8** |
+| Character TF-IDF alone, no hybrid | 56.8% | 46.6% | 5 / 8 | 8 / 8 |
+
+Fusing character n-grams in costs top-1 on correct spellings, so they only answer when the words don't (90
+official and 69 Job Bank queries). devloper, acountant and plumer still miss the top 5: the embedding ranking
+outvotes the character one in the fusion.
 
 ### What goes into a unit group's text (TF-IDF)
 
@@ -98,7 +116,7 @@ titles are in French despite the language filter.
 |---|---|---|---|---|
 | TF-IDF | 51.1% | 72.6% | 0.604 | 25% |
 | Embeddings, per title and duty | 58.7% | 79.3% | 0.677 | 29% |
-| **Hybrid** | **59.1%** | **79.4%** | **0.679** | 27% |
+| **Hybrid** | **59.3%** | **79.4%** | **0.680** | 27% |
 
 Real titles are about 13 points harder than official ones. The methods keep their order, and embeddings gain
 more over TF-IDF on messy titles (+7.6 points of top-1, against +3.3 on official titles).
