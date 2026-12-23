@@ -5,6 +5,7 @@ from typing import Literal
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 
+from noc_noc.application.benchmark import Retriever
 from noc_noc.domain.classification import Classification
 from noc_noc.domain.occupation import Occupation
 
@@ -36,3 +37,25 @@ class TfidfRetriever:
         scores = (self._matrix @ self._vectorizer.transform([query]).T).toarray().ravel()
         best = np.argsort(-scores, kind="stable")[:k]
         return [self._codes[i] for i in best if scores[i] > 0]
+
+
+class FallbackRetriever:
+    """The first retriever's ranking, or the second's when the first finds nothing.
+
+    Word TF-IDF finds nothing for a misspelled word ("devloper"); character n-grams still overlap.
+    Fused with the others, character n-grams cost top-1 on correct spellings (issue #31), so they
+    only answer when the words don't.
+    """
+
+    def __init__(self, first: Retriever, then: Retriever) -> None:
+        self._first, self._then = first, then
+
+    def search(self, query: str, k: int) -> list[str]:
+        return self._first.search(query, k) or self._then.search(query, k)
+
+
+def lexical(classification: Classification) -> FallbackRetriever:
+    """Word TF-IDF, falling back to character n-grams for words it doesn't know."""
+    return FallbackRetriever(
+        TfidfRetriever(classification), TfidfRetriever(classification, "char_wb")
+    )

@@ -24,7 +24,7 @@ index, and 4,242 **real titles from Job Bank postings**, as employers wrote them
 | TF-IDF baseline | 65.6% / 88.3% | 51.1% / 72.6% |
 | Embeddings, one vector per unit group | 56.1% / 81.2% | |
 | Embeddings, one vector per title and duty | 68.9% / 93.5% | 58.7% / 79.3% |
-| **Hybrid (reciprocal rank fusion)** | **72.2% / 93.6%** | **59.1% / 79.4%** |
+| **Hybrid (reciprocal rank fusion)** | **72.3% / 93.6%** | **59.3% / 79.4%** |
 | Hybrid + Claude reranking | *not measured yet* | *not measured yet* |
 
 What the numbers decided:

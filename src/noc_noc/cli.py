@@ -12,7 +12,7 @@ from noc_noc.domain.classification import Classification
 from noc_noc.infrastructure import job_bank, statcan
 from noc_noc.infrastructure.claude import ClaudeRankModel
 from noc_noc.infrastructure.dense import DenseRetriever, FastEmbedder, HybridRetriever
-from noc_noc.infrastructure.lexical import TfidfRetriever
+from noc_noc.infrastructure.lexical import TfidfRetriever, lexical
 from noc_noc.infrastructure.settings import CACHE_DIR
 
 
@@ -29,7 +29,7 @@ def claude() -> ClaudeRankModel:
 
 
 def hybrid(c: Classification) -> HybridRetriever:
-    return HybridRetriever([TfidfRetriever(c), DenseRetriever(c, embedder())])
+    return HybridRetriever([lexical(c), DenseRetriever(c, embedder())])
 
 
 METHODS: dict[str, RetrieverFactory] = {
